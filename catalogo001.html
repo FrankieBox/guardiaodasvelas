@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo | Guardião das Velas</title>
+    <style>
+        /* Estilos Otimizados para Carrinho/Catálogo (Mobile-First) */
+        body { 
+            margin: 0 0 70px 0; /* Margem inferior para o botão fixo */
+            padding: 0; 
+            background-color: #f4f4f9; 
+            font-family: 'Helvetica Neue', Arial, sans-serif; 
+            color: #333; 
+        }
+        .catalogo-header { 
+            text-align: center; 
+            padding: 20px 0; 
+            background-color: #fff; 
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); 
+        }
+        .catalogo-header h1 { margin: 0; color: #5D4037; }
+        
+        .produtos-grid { 
+            padding: 10px; 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); 
+            gap: 20px; 
+            max-width: 1200px; 
+            margin: 0 auto; 
+        }
+        .produto-card { 
+            background: #fff; 
+            border-radius: 8px; 
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); 
+            padding: 15px; 
+            text-align: center; 
+        }
+        .produto-img { 
+            width: 100%; 
+            max-height: 200px; 
+            object-fit: cover; 
+            border-radius: 6px; 
+            margin-bottom: 10px; 
+        }
+        .produto-descricao { font-size: 0.9em; color: #666; margin-bottom: 10px; }
+        .produto-preco { font-size: 1.4em; font-weight: bold; color: #E91E63; margin-bottom: 10px; }
+        .btn-adicionar { 
+            background-color: #4CAF50; 
+            color: white; 
+            padding: 10px 15px; 
+            border: none; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-size: 1em; 
+            width: 100%; 
+            transition: background-color 0.3s; 
+        }
+        .btn-adicionar:hover { background-color: #388E3C; }
+
+        /* BOTÃO FIXO "IR PARA O CARRINHO" */
+        .carrinho-fixo { 
+            position: fixed; 
+            bottom: 0; 
+            left: 0; 
+            width: 100%; 
+            background-color: #FFC107; /* Cor de alerta */
+            color: #333; 
+            padding: 15px; 
+            text-align: center; 
+            font-weight: bold; 
+            font-size: 1.1em; 
+            box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1); 
+            cursor: pointer; 
+            z-index: 1000; 
+            display: none; /* Começa escondido */
+        }
+        
+        /* MODAL DE CHECKOUT */
+        .modal { 
+            display: none; 
+            position: fixed; 
+            z-index: 1001; 
+            left: 0; 
+            top: 0; 
+            width: 100%; 
+            height: 100%; 
+            overflow: auto; 
+            background-color: rgba(0,0,0,0.4); 
+        }
+        .modal-content { 
+            background-color: #fefefe; 
+            margin: 10% auto; 
+            padding: 20px; 
+            border-radius: 10px; 
+            width: 90%; 
+            max-width: 500px; 
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3); 
+        }
+        .close-btn { color: #aaa; float: right; font-size: 28px; font-weight: bold; }
+        .close-btn:hover, .close-btn:focus { color: #000; text-decoration: none; cursor: pointer; }
+
+        /* Estilos do Carrinho no Modal */
+        #listaCarrinho { list-style: none; padding: 0; }
+        #listaCarrinho li { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            padding: 10px 0; 
+            border-bottom: 1px dashed #eee; 
+            font-size: 0.95em; 
+        }
+        .item-info { flex-grow: 1; text-align: left; }
+        .item-total { font-weight: bold; margin-left: 10px; width: 80px; text-align: right; }
+        
+        /* Botões de quantidade */
+        .item-quantidade {
+            display: flex;
+            align-items: center;
+            margin-left: 10px;
+        }
+        .item-quantidade button {
+            background-color: #ddd;
+            border: none;
+            padding: 5px 10px;
+            cursor: pointer;
+            font-size: 1em;
+            line-height: 1;
+        }
+        .item-quantidade span {
+            padding: 0 10px;
+            font-weight: bold;
+        }
+        
+        #carrinhoTotal { font-size: 1.5em; font-weight: bold; margin-top: 15px; text-align: right; color: #E91E63; }
+
+        /* Formulário do Cliente */
+        .form-cliente label { display: block; text-align: left; margin-top: 10px; margin-bottom: 5px; font-weight: bold; font-size: 0.9em; }
+        .form-cliente input { width: 100%; padding: 8px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; text-align: left; }
+        
+        /* Botões de Ação no Modal */
+        .modal-actions { display: flex; justify-content: space-between; margin-top: 20px; }
+        #btnFinalizarPedido { 
+            background-color: #28a745; 
+            width: 65%; /* Ocupa mais espaço */
+            padding: 12px;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        #btnFinalizarPedido:disabled { background-color: #ccc; cursor: not-allowed; }
+        
+        /* Botão Voltar/Continuar Comprando */
+        #btnContinuarComprando {
+            background-color: #007bff;
+            width: 30%;
+            padding: 12px;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        #btnContinuarComprando:hover { background-color: #0056b3; }
+    </style>
+</head>
+<body>
+    <div class="catalogo-header">
+        <h1>Guardião das Velas</h1>
+        <p>Seu catálogo de aromas artesanais.</p>
+    </div>
+
+    <div class="produtos-grid">
+        
+        <div class="produto-card" data-id="1" data-nome="Vela Preta" data-preco="28.00">
+            <img src="https://raw.githubusercontent.com/FrankieBox/guardiaodasvelas/refs/heads/main/logo.jpg" alt="Vela Preta" class="produto-img">
+            <h3>Vela Preta</h3>
+            <p class="produto-descricao">Vela aromática de longa duração. Cor: Preto.</p>
+            <p class="produto-preco">R$ 28,00</p>
+            <button class="btn-adicionar" onclick="adicionarAoCarrinho(1)">
+                Adicionar ao Carrinho
+            </button>
+        </div>
+    
+        <div class="produto-card" data-id="2" data-nome="Vela Amarela" data-preco="28.00">
+            <img src="https://raw.githubusercontent.com/FrankieBox/guardiaodasvelas/refs/heads/main/logo.jpg" alt="Vela Amarela" class="produto-img">
+            <h3>Vela Amarela</h3>
+            <p class="produto-descricao">Vela aromática de longa duração. Cor: Amarelo.</p>
+            <p class="produto-preco">R$ 28,00</p>
+            <button class="btn-adicionar" onclick="adicionarAoCarrinho(2)">
+                Adicionar ao Carrinho
+            </button>
+        </div>
+    
+        <div class="produto-card" data-id="3" data-nome="Vela Vermelha" data-preco="28.00">
+            <img src="https://raw.githubusercontent.com/FrankieBox/guardiaodasvelas/refs/heads/main/logo.jpg" alt="Vela Vermelha" class="produto-img">
+            <h3>Vela Vermelha</h3>
+            <p class="produto-descricao">Vela aromática de longa duração. Cor: Vermelha.</p>
+            <p class="produto-preco">R$ 28,00</p>
+            <button class="btn-adicionar" onclick="adicionarAoCarrinho(3)">
+                Adicionar ao Carrinho
+            </button>
+        </div>
+    
+    </div>
+
+    <div class="carrinho-fixo" id="carrinhoFixo" onclick="abrirModalCarrinho()">
+        Ir para o Carrinho (<span id="contadorItens">0</span> itens)
+    </div>
+
+    <div id="modalCarrinho" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="fecharModalCarrinho()">&times;</span>
+            <h2>Seu Pedido</h2>
+
+            <ul id="listaCarrinho"></ul>
+            <p id="carrinhoTotal">Total: R$ 0,00</p>
+            
+            <hr style="border: 0; height: 1px; background: #eee; margin: 15px 0;">
+
+            <h3>Seus Dados para o Pedido</h3>
+            <form id="form-cliente" class="form-cliente">
+                <label for="nomeCliente">Seu Nome Completo *</label>
+                <input type="text" id="nomeCliente" required>
+
+                <label for="telefoneCliente">Seu Telefone * (com DDD)</label>
+                <input type="text" id="telefoneCliente" required placeholder="Ex: (11) 99999-9999">
+
+                <label for="emailCliente">Seu E-mail (Opcional)</label>
+                <input type="email" id="emailCliente">
+                
+                <label for="enderecoCliente">Endereço de Entrega *</label>
+                <input type="text" id="enderecoCliente" required placeholder="Rua, Número, Bairro, Cidade, Estado">
+            </form>
+
+            <div class="modal-actions">
+                <button id="btnContinuarComprando" onclick="fecharModalCarrinho()">
+                    &#8592; Comprar Mais
+                </button>
+                <button id="btnFinalizarPedido" disabled onclick="finalizarPedido()">
+                    Finalizar Pedido (WhatsApp)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variáveis fixas
+        const WHATSAPP_NUMERO = '5511960379764'; // Seu número do WhatsApp com 55 e DDD
+        // DADOS_PRODUTOS é o seu mapa de produtos para lookup
+        const DADOS_PRODUTOS = {
+            "1": {"nome":"Vela Preta","preco":28.00},
+            "2": {"nome":"Vela Amarela","preco":28.00},
+            "3": {"nome":"Vela Vermelha","preco":28.00}
+        };
+        
+        // --- FUNÇÕES UTILITÁRIAS ---
+
+        const formatarMoedaCliente = (valor) => {
+            // Garante que o valor seja tratado como número
+            const num = parseFloat(valor);
+            return new Intl.NumberFormat('pt-BR', {
+                style: 'currency',
+                currency: 'BRL',
+            }).format(num);
+        };
+        
+        // --- FUNÇÕES DO CARRINHO (usa localStorage) ---
+        
+        const lerCarrinho = () => {
+            // CORREÇÃO: Usa o nome da chave sem acentuação para evitar problemas de codificação
+            const carrinho = localStorage.getItem('carrinhoGuardião_v2'); 
+            return carrinho ? JSON.parse(carrinho) : {};
+        };
+        
+        const salvarCarrinho = (carrinho) => {
+            localStorage.setItem('carrinhoGuardião_v2', JSON.stringify(carrinho));
+            // Chama a atualização da interface do botão fixo
+            atualizarInterfaceCarrinho(); 
+        };
+
+        const adicionarAoCarrinho = (produtoId) => {
+            const carrinho = lerCarrinho();
+            const id = String(produtoId); // Garante que a chave seja string
+            
+            if (carrinho[id]) {
+                carrinho[id]++;
+            } else {
+                carrinho[id] = 1;
+            }
+            salvarCarrinho(carrinho);
+            // Mensagem de feedback (opcional, pode ser um toast/pop-up)
+            console.log(`Produto ${id} adicionado. Total: ${carrinho[id]}`); 
+        };
+        
+        const alterarQuantidade = (produtoId, acao) => {
+            const carrinho = lerCarrinho();
+            const id = String(produtoId);
+            let quantidade = carrinho[id] || 0;
+
+            if (acao === 'mais') {
+                quantidade++;
+            } else if (acao === 'menos') {
+                quantidade--;
+            }
+            
+            if (quantidade <= 0) {
+                delete carrinho[id]; 
+            } else {
+                carrinho[id] = quantidade;
+            }
+            
+            salvarCarrinho(carrinho); 
+            renderizarCarrinho(); // Renderiza o conteúdo do modal
+        };
+
+        const renderizarCarrinho = () => {
+            const carrinho = lerCarrinho();
+            const listaCarrinho = document.getElementById('listaCarrinho');
+            
+            listaCarrinho.innerHTML = '';
+            let totalGeral = 0;
+            
+            const idsNoCarrinho = Object.keys(carrinho);
+            
+            if (idsNoCarrinho.length === 0) {
+                listaCarrinho.innerHTML = '<li>Seu carrinho está vazio.</li>';
+            }
+
+            idsNoCarrinho.forEach(id => {
+                const item = DADOS_PRODUTOS[id];
+                const quantidade = carrinho[id];
+                const subtotal = item.preco * quantidade;
+                
+                totalGeral += subtotal;
+
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <div class="item-info">
+                        ${item.nome}
+                    </div>
+                    <div class="item-quantidade">
+                        <button onclick="alterarQuantidade(${id}, 'menos')">-</button>
+                        <span>${quantidade}</span>
+                        <button onclick="alterarQuantidade(${id}, 'mais')">+</button>
+                    </div>
+                    <div class="item-total">
+                        ${formatarMoedaCliente(subtotal)}
+                    </div>
+                `;
+                listaCarrinho.appendChild(li);
+            });
+            
+            document.getElementById('carrinhoTotal').textContent = 'Total: ' + formatarMoedaCliente(totalGeral);
+            
+            validarFinalizacao();
+        };
+
+        // --- FUNÇÕES DO MODAL/INTERFACE ---
+        
+        const abrirModalCarrinho = () => {
+            renderizarCarrinho(); 
+            document.getElementById('modalCarrinho').style.display = 'block';
+        };
+
+        const fecharModalCarrinho = () => {
+            document.getElementById('modalCarrinho').style.display = 'none';
+        };
+        
+        window.onclick = function(event) {
+            const modal = document.getElementById('modalCarrinho');
+            if (event.target === modal) {
+                modal.style.display = "none";
+            }
+        }
+        
+        const validarFinalizacao = () => {
+            const carrinho = lerCarrinho();
+            const btnFinalizar = document.getElementById('btnFinalizarPedido');
+            
+            const nomeCliente = document.getElementById('nomeCliente').value.trim();
+            const telefoneCliente = document.getElementById('telefoneCliente').value.trim();
+            const enderecoCliente = document.getElementById('enderecoCliente').value.trim();
+            
+            const carrinhoVazio = Object.keys(carrinho).length === 0;
+            const camposVazios = !nomeCliente || !telefoneCliente || !enderecoCliente;
+
+            if (carrinhoVazio) {
+                btnFinalizar.disabled = true;
+                btnFinalizar.textContent = 'Carrinho Vazio';
+            } else if (camposVazios) {
+                btnFinalizar.disabled = true;
+                btnFinalizar.textContent = 'Preencha Seus Dados';
+            } else {
+                // Renderiza o total no botão de finalizar para dar mais destaque
+                let totalGeral = 0;
+                for (const id in carrinho) {
+                    totalGeral += DADOS_PRODUTOS[id].preco * carrinho[id];
+                }
+                btnFinalizar.disabled = false;
+                btnFinalizar.textContent = `Finalizar Pedido (${formatarMoedaCliente(totalGeral)})`;
+            }
+        };
+
+        const atualizarInterfaceCarrinho = () => {
+            const carrinho = lerCarrinho();
+            let totalUnidades = 0;
+            for (const id in carrinho) {
+                totalUnidades += carrinho[id];
+            }
+            
+            const carrinhoFixo = document.getElementById('carrinhoFixo');
+            const contadorItens = document.getElementById('contadorItens'); // Adiciona este ID
+            
+            if (totalUnidades > 0) {
+                carrinhoFixo.style.display = 'block';
+                // Atualiza o contador de itens
+                contadorItens.textContent = totalUnidades;
+            } else {
+                carrinhoFixo.style.display = 'none';
+            }
+        };
+
+
+        const finalizarPedido = () => {
+            const carrinho = lerCarrinho();
+            const nomeCliente = document.getElementById('nomeCliente').value.trim();
+            const telefoneCliente = document.getElementById('telefoneCliente').value.trim();
+            const emailCliente = document.getElementById('emailCliente').value.trim();
+            const enderecoCliente = document.getElementById('enderecoCliente').value.trim();
+            
+            if (Object.keys(carrinho).length === 0 || !nomeCliente || !telefoneCliente || !enderecoCliente) {
+                alert('Por favor, adicione itens ao carrinho e preencha todos os campos obrigatórios.');
+                return;
+            }
+            
+            let totalGeral = 0;
+            let detalhesPedido = '';
+
+            for (const id in carrinho) {
+                const item = DADOS_PRODUTOS[id];
+                const quantidade = carrinho[id];
+                const subtotal = item.preco * quantidade;
+                
+                totalGeral += subtotal;
+                // Formatação melhor para o WhatsApp
+                detalhesPedido += `${quantidade}x ${item.nome} (${formatarMoedaCliente(item.preco)} un.) = ${formatarMoedaCliente(subtotal)}\n`;
+            }
+
+            const totalFormatado = formatarMoedaCliente(totalGeral);
+
+            // 1. Cria a mensagem do ticket (CORREÇÃO: Acentuação/Emojis)
+            const mensagemPedido = `*?? NOVO PEDIDO - GUARDIAO DAS VELAS*
+------------------------------
+*DADOS DO CLIENTE:*
+*Nome:* ${nomeCliente}
+*Telefone:* ${telefoneCliente}
+${emailCliente ? '*E-mail:* ' + emailCliente + '\n' : ''}*Endereço:* ${enderecoCliente}
+------------------------------
+*DETALHES DO PEDIDO:*
+${detalhesPedido}
+*TOTAL GERAL (Produtos):* ${totalFormatado}
+------------------------------
+_Por favor, confirme a disponibilidade e o valor do frete._
+`;
+
+            // 2. Limpa o carrinho e redireciona
+            localStorage.removeItem('carrinhoGuardião_v2'); // Usa a chave correta
+            
+            const mensagemCodificada = encodeURIComponent(mensagemPedido);
+            const linkWhatsapp = `https://wa.me/${WHATSAPP_NUMERO}?text=${mensagemCodificada}`;
+
+            window.open(linkWhatsapp, '_blank');
+            fecharModalCarrinho();
+            atualizarInterfaceCarrinho();
+        };
+
+        // Carregar dados e listeners
+        document.addEventListener('DOMContentLoaded', () => {
+            atualizarInterfaceCarrinho();
+            
+            const formInputs = document.querySelectorAll('#modalCarrinho input');
+            formInputs.forEach(input => {
+                input.addEventListener('input', validarFinalizacao);
+            });
+        });
+    </script>
+</body>
+</html>

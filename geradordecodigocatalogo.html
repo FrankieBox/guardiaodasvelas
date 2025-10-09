@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Catálogo e Carrinho | Guardião das Velas</title>
+    <link rel="stylesheet" href="styles.css"> 
+    <style>
+        /* Estilos específicos para a nova interface de lista */
+        .lista-container {
+            border: 1px solid #ccc;
+            padding: 10px;
+            border-radius: 4px;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+        #listaProdutos {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        #listaProdutos li {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9em;
+        }
+        #listaProdutos li:last-child {
+            border-bottom: none;
+        }
+        .remover-item {
+            color: #E53935;
+            cursor: pointer;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        .btn-adicionar {
+            background-color: #007bff; /* Azul para o botão de adição */
+            margin-top: 10px;
+        }
+        .btn-adicionar:hover {
+            background-color: #0056b3;
+        }
+        #btnGerarCatalogo {
+            background-color: #E91E63; /* Rosa para o botão final */
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Gerador de Catálogo com Carrinho | Guardião das Velas</h1>
+
+    <div class="container">
+        <div class="secao">
+            <h2>1. Dados do Vendedor e Adicionar Produto</h2>
+            
+            <label for="whatsapp">Telefone WhatsApp do Vendedor:</label>
+            <input type="text" id="whatsapp" required value="5511987654321" placeholder="Ex: 5511987654321">
+
+            <hr style="margin: 20px 0; border: 0; border-top: 1px dashed #ccc;">
+            
+            <h3>Adicionar Novo Produto</h3>
+            <form id="form-produto">
+                <label for="pNome">Nome do Produto:</label>
+                <input type="text" id="pNome" required placeholder="Vela Aroma Lavanda">
+
+                <label for="pPreco">Preço Unitário (Ex: 59.90):</label>
+                <input type="number" id="pPreco" step="0.01" required min="0.01" placeholder="59.90">
+                
+                <label for="pImageUrl">URL da Imagem (Link RAW do GitHub/Dropbox):</label>
+                <input type="text" id="pImageUrl" required placeholder="https://raw.githubusercontent.com/.../lavanda.jpg">
+
+                <label for="pDescricao">Descrição Breve:</label>
+                <textarea id="pDescricao" rows="2" required placeholder="Relaxante, 100g, cera de soja."></textarea>
+
+                <button type="button" class="btn-adicionar" onclick="adicionarProduto()">Adicionar Produto à Lista (0)</button>
+            </form>
+        </div>
+        
+        <div class="secao">
+            <h2>2. Lista de Produtos Adicionados</h2>
+            
+            <div class="lista-container">
+                <ul id="listaProdutos">
+                    <li style="color: #999;">Nenhum produto adicionado ainda.</li>
+                </ul>
+            </div>
+            
+            <button type="button" id="btnGerarCatalogo" onclick="gerarCatalogo()" disabled>
+                Gerar Catálogo Final (0 Produtos)
+            </button>
+            
+            <hr style="margin: 20px 0; border: 0; border-top: 1px dashed #ccc;">
+            
+            <h2>3. Código Catálogo Final</h2>
+            <textarea id="codigoHTML" readonly placeholder="O código HTML do seu catálogo aparecerá aqui."></textarea>
+            <button onclick="baixarCodigoHTML()" id="btnBaixar" disabled>Baixar Catálogo HTML</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

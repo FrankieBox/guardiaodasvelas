@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Menu Principal</title>
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f9;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .dashboard-header {
+            width: 100%;
+            text-align: center;
+            padding: 40px 20px;
+            background-color: #5D4037; /* Marrom: Cor da marca */
+            color: white;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        .dashboard-header h1 { 
+            margin: 0; 
+            font-size: 2.5em;
+        }
+        .dashboard-container {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            margin-top: 50px;
+            max-width: 600px;
+            width: 90%;
+        }
+        .dashboard-button {
+            display: block;
+            text-align: center;
+            padding: 25px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.3em;
+            transition: transform 0.2s, box-shadow 0.2s;
+            color: #333;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        .dashboard-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        /* Estilos específicos para cada botão */
+        #btn-gerador {
+            background-color: #E91E63; /* Pink/Rosa */
+            color: white;
+        }
+        #btn-catalogo {
+            background-color: #FFC107; /* Amarelo */
+        }
+    </style>
+</head>
+<body>
+
+    <header class="dashboard-header">
+        <h1>Menu Principal - Guardião das Velas</h1>
+        <p>Selecione a ferramenta ou página para continuar.</p>
+    </header>
+
+    <div class="dashboard-container">
+        
+        <a id="btn-gerador" class="dashboard-button" href="geradordecodigocatalogo.html">
+            ??? Gerar/Atualizar Produtos
+            <div style="font-size: 0.7em; font-weight: normal; margin-top: 5px;">
+                (Gerador de código HTML e JSON)
+            </div>
+        </a>
+
+        <a id="btn-catalogo" class="dashboard-button" href="catalogo001.html" target="_blank">
+            ?? Ver Catálogo Online
+            <div style="font-size: 0.7em; font-weight: normal; margin-top: 5px;">
+                (Como o cliente vê - Abre em nova aba)
+            </div>
+        </a>
+
+    </div>
+
+</body>
+</html>
